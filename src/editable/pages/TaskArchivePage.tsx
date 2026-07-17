@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, Star, UserRound } from 'lucide-react'
+import { ArrowUpRight, BriefcaseBusiness, ChevronDown, Download, FileText, Globe, MapPin, Phone, Search, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
@@ -76,7 +76,7 @@ const taskGrid: Record<TaskKey, string> = {
   image: 'columns-1 gap-5 [column-fill:_balance] sm:columns-2 xl:columns-3',
   sbm: 'grid gap-5 md:grid-cols-2 xl:grid-cols-3',
   pdf: 'grid gap-5 md:grid-cols-2 xl:grid-cols-3',
-  profile: 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
+  profile: 'grid gap-6 md:grid-cols-2 xl:grid-cols-3',
 }
 
 // Shared premium surface: hairline border, soft radius, smooth lift on hover.
@@ -112,7 +112,8 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
       <main style={taskThemeStyle(task)} className="min-h-screen bg-[var(--tk-bg)] text-[var(--tk-text)]">
         <header className="relative overflow-hidden border-b border-[var(--tk-line)]">
           <div className="pointer-events-none absolute inset-x-0 -top-40 h-96 bg-[radial-gradient(60%_60%_at_50%_0%,var(--tk-glow),transparent_70%)]" />
-          <div className="relative mx-auto max-w-[var(--editable-container)] px-6 py-20 sm:py-28 lg:px-8">
+          <div className={`relative mx-auto max-w-[var(--editable-container)] px-6 py-20 sm:py-28 lg:px-8 ${(task === 'classified' || task === 'profile') ? 'grid items-center gap-12 lg:grid-cols-[1fr_420px]' : ''}`}>
+            <div>
             <div className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.34em] text-[var(--tk-accent)]">
               <span>{theme.kicker}</span>
               <span className="h-1 w-1 rounded-full bg-[var(--tk-accent)] opacity-50" />
@@ -130,7 +131,20 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
               </div>
             ) : null}
 
-            <div className="mt-12 flex flex-col gap-4 border-t border-[var(--tk-line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
+            </div>
+            {(task === 'classified' || task === 'profile') ? (
+              <div className="relative hidden min-h-[300px] overflow-hidden rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-8 lg:block">
+                <div className="absolute inset-0 opacity-60 [background-image:linear-gradient(var(--tk-line)_1px,transparent_1px),linear-gradient(90deg,var(--tk-line)_1px,transparent_1px)] [background-size:52px_52px]" />
+                <div className="relative flex h-full min-h-[236px] flex-col justify-between">
+                  <span className="w-fit rounded-full bg-[var(--tk-accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--tk-accent)]">{task === 'classified' ? 'Marketplace discovery' : 'Professional network'}</span>
+                  <div className="ml-auto w-[78%] rounded-2xl border border-[var(--tk-line)] bg-white p-5 shadow-xl">
+                    <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--tk-accent)] text-white">{task === 'classified' ? <BriefcaseBusiness className="h-5 w-5" /> : <UserRound className="h-5 w-5" />}</span><div><p className="font-semibold">{task === 'classified' ? 'Find the right offer' : 'Meet credible people'}</p><p className="mt-1 text-xs text-[var(--tk-muted)]">Clear details. Direct next steps.</p></div></div>
+                  </div>
+                </div>
+              </div>
+            ) : null}
+
+            <div className={`mt-12 flex flex-col gap-4 border-t border-[var(--tk-line)] pt-6 sm:flex-row sm:items-center sm:justify-between ${(task === 'classified' || task === 'profile') ? 'lg:col-span-2' : ''}`}>
               <p className="text-sm text-[var(--tk-muted)]">
                 <span className="font-semibold text-[var(--tk-text)]">{posts.length}</span> {posts.length === 1 ? 'post' : 'posts'} · {categoryLabel}
               </p>
@@ -155,9 +169,14 @@ export function TaskArchiveView({ task, posts, pagination, category, basePath }:
 
         <section className="mx-auto max-w-[var(--editable-container)] px-6 py-16 sm:py-20 lg:px-8">
           {posts.length ? (
-            <div className={taskGrid[task]}>
-              {posts.map((post, index) => <ArchivePostCard key={post.id || post.slug} post={post} task={task} basePath={basePath} index={index} />)}
-            </div>
+            task === 'profile' ? (
+              <div>
+                <FeaturedProfileCard post={posts[0]} href={`${basePath}/${posts[0].slug}`} />
+                {posts.length > 1 ? <div className="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-3">{posts.slice(1).map((post, index) => <ArchivePostCard key={post.id || post.slug} post={post} task={task} basePath={basePath} index={index + 1} />)}</div> : null}
+              </div>
+            ) : (
+              <div className={taskGrid[task]}>{posts.map((post, index) => <ArchivePostCard key={post.id || post.slug} post={post} task={task} basePath={basePath} index={index} />)}</div>
+            )
           ) : (
             <div className="mx-auto max-w-xl rounded-[var(--tk-radius)] border border-dashed border-[var(--tk-line)] bg-[var(--tk-surface)] px-8 py-16 text-center">
               <Search className="mx-auto h-7 w-7 text-[var(--tk-muted)]" />
@@ -199,40 +218,6 @@ function CardArrow({ label }: { label: string }) {
   )
 }
 
-// Yelp-style red star ratings. Prefers real rating/review fields, falls back to
-// a stable derived value so the UI always reads well (wire to real data later).
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
-}
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function RatingLine({ post, center = false }: { post: SitePost; center?: boolean }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
-  return (
-    <div className={`mt-2.5 flex items-center gap-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[3px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-4 w-4 ${i < filled ? 'fill-[var(--tk-accent)] text-[var(--tk-accent)]' : 'fill-[var(--tk-line)] text-[var(--tk-line)]'}`} />
-        ))}
-      </span>
-      <span className="text-sm font-semibold text-[var(--tk-text)]">{rating.toFixed(1)}</span>
-      <span className="text-sm text-[var(--tk-muted)]">({reviewsOf(post)})</span>
-    </div>
-  )
-}
-
 function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: string; index: number }) {
   const image = getImage(post)
   const category = getCategory(post, 'Article')
@@ -247,7 +232,6 @@ function ArticleArchiveCard({ post, href, index }: { post: SitePost; href: strin
           <span className="text-[var(--tk-muted)]">· No. {String(index + 1).padStart(2, '0')}</span>
         </div>
         <h2 className="editable-display mt-3 text-2xl font-semibold leading-snug tracking-[-0.02em]">{post.title}</h2>
-        <RatingLine post={post} />
         <p className="mt-3 line-clamp-2 text-[15px] leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
         <CardArrow label="Read article" />
       </div>
@@ -267,7 +251,6 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
       </div>
       <div className="min-w-0 flex-1">
         <h2 className="editable-display truncate text-xl font-semibold tracking-[-0.02em]">{post.title}</h2>
-        <RatingLine post={post} />
         <p className="mt-2 line-clamp-1 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p>
         <div className="mt-3 flex flex-wrap gap-3 text-xs font-medium text-[var(--tk-muted)]">
           {location ? <span className="inline-flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5 text-[var(--tk-accent)]" /> {location}</span> : null}
@@ -281,21 +264,25 @@ function ListingArchiveCard({ post, href }: { post: SitePost; href: string }) {
 }
 
 function ClassifiedArchiveCard({ post, href }: { post: SitePost; href: string }) {
+  const image = getImages(post)[0]
   const price = getField(post, ['price', 'amount', 'budget'])
   const location = getField(post, ['location', 'address', 'city'])
   const condition = getField(post, ['condition', 'type', 'availability'])
   return (
-    <Link href={href} className={`${cardBase} flex flex-col p-6 sm:p-7`}>
-      <div className="flex items-start justify-between gap-4">
+    <Link href={href} className={`${cardBase} flex flex-col overflow-hidden`}>
+      <div className="relative aspect-[16/10] overflow-hidden bg-[var(--tk-raised)]">
+        {image ? <img src={image} alt="" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <div className="flex h-full items-center justify-center"><BriefcaseBusiness className="h-12 w-12 text-[var(--tk-muted)]" /></div>}
+        <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold shadow-sm">{condition || 'Available'}</span>
+      </div>
+      <div className="flex flex-1 flex-col p-6 sm:p-7"><div className="flex items-start justify-between gap-4">
         <span className="editable-display text-3xl font-semibold tracking-[-0.03em] text-[var(--tk-accent)]">{price || 'Open offer'}</span>
-        {condition ? <span className="rounded-full bg-[var(--tk-accent-soft)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--tk-accent)]">{condition}</span> : null}
       </div>
       <h2 className="editable-display mt-5 text-xl font-semibold leading-snug tracking-[-0.02em]">{post.title}</h2>
-      <RatingLine post={post} />
       <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
       <div className="mt-6 flex items-center justify-between border-t border-[var(--tk-line)] pt-4 text-xs font-medium text-[var(--tk-muted)]">
         <span className="inline-flex items-center gap-1.5">{location ? <><MapPin className="h-3.5 w-3.5" /> {location}</> : 'Details inside'}</span>
         <ArrowUpRight className="h-4 w-4 text-[var(--tk-accent)] transition group-hover:translate-x-0.5" />
+      </div>
       </div>
     </Link>
   )
@@ -343,7 +330,6 @@ function PdfArchiveCard({ post, href }: { post: SitePost; href: string }) {
         <span className="rounded-full border border-[var(--tk-line)] px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--tk-muted)]">{category}</span>
       </div>
       <h2 className="editable-display mt-6 text-xl font-semibold leading-snug tracking-[-0.02em]">{post.title}</h2>
-      <RatingLine post={post} />
       <p className="mt-3 line-clamp-3 flex-1 text-sm leading-7 text-[var(--tk-muted)]">{getSummary(post)}</p>
       <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--tk-accent)]">Open document <Download className="h-4 w-4" /></span>
     </Link>
@@ -354,14 +340,33 @@ function ProfileArchiveCard({ post, href }: { post: SitePost; href: string }) {
   const avatar = getImages(post)[0]
   const role = getField(post, ['role', 'designation', 'company', 'location'])
   return (
-    <Link href={href} className={`${cardBase} flex flex-col items-center p-7 text-center`}>
-      <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border border-[var(--tk-line)] bg-[var(--tk-raised)]">
+    <Link href={href} className={`${cardBase} grid min-h-[250px] gap-6 overflow-hidden p-6 sm:grid-cols-[150px_1fr] sm:items-center sm:p-7`}>
+      <div className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[1.5rem] border border-[var(--tk-line)] bg-[var(--tk-raised)]">
         {avatar ? <img src={avatar} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-10 w-10 text-[var(--tk-muted)]" />}
       </div>
-      <h2 className="editable-display mt-5 text-lg font-semibold tracking-[-0.02em]">{post.title}</h2>
-      {role ? <p className="mt-1.5 text-xs font-medium uppercase tracking-[0.16em] text-[var(--tk-accent)]">{role}</p> : null}
-      <RatingLine post={post} center />
-      <p className="mt-3 line-clamp-2 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p>
+      <div className="min-w-0"><span className="text-[11px] font-semibold uppercase tracking-[.16em] text-[var(--tk-accent)]">Professional profile</span><h2 className="editable-display mt-3 text-2xl font-semibold tracking-[-0.03em]">{post.title}</h2>
+      {role ? <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--tk-accent)]">{role}</p> : null}
+      <p className="mt-4 line-clamp-3 text-sm leading-6 text-[var(--tk-muted)]">{getSummary(post)}</p><span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-[var(--tk-accent)]">View profile <ArrowUpRight className="h-4 w-4" /></span></div>
+    </Link>
+  )
+}
+
+function FeaturedProfileCard({ post, href }: { post: SitePost; href: string }) {
+  const avatar = getImages(post)[0]
+  const role = getField(post, ['role', 'designation', 'company', 'location'])
+  return (
+    <Link href={href} className="group grid overflow-hidden rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)] lg:grid-cols-[.8fr_1.2fr]">
+      <div className="relative min-h-[380px] overflow-hidden bg-[var(--tk-raised)]">
+        {avatar ? <img src={avatar} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : <div className="flex h-full min-h-[380px] items-center justify-center"><UserRound className="h-20 w-20 text-[var(--tk-muted)]" /></div>}
+        <span className="absolute left-6 top-6 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold text-[var(--tk-accent)] shadow-sm">Featured profile</span>
+      </div>
+      <div className="flex flex-col justify-center p-8 sm:p-12 lg:p-16">
+        <p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--tk-accent)]">Professional spotlight</p>
+        <h2 className="editable-display mt-5 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">{post.title}</h2>
+        {role ? <p className="mt-3 text-sm font-semibold uppercase tracking-[.14em] text-[var(--tk-muted)]">{role}</p> : null}
+        <p className="mt-6 line-clamp-4 max-w-2xl text-base leading-8 text-[var(--tk-muted)]">{getSummary(post) || 'Open this profile to learn more about their experience, services and professional background.'}</p>
+        <span className="mt-8 inline-flex items-center gap-2 font-semibold text-[var(--tk-accent)]">View full profile <ArrowUpRight className="h-4 w-4" /></span>
+      </div>
     </Link>
   )
 }
