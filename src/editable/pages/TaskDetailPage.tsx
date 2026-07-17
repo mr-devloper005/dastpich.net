@@ -258,34 +258,26 @@ function ClassifiedDetail({ post, related }: { post: SitePost; related: SitePost
   const condition = getField(post, ['condition', 'availability', 'type'])
   const phone = getField(post, ['phone', 'telephone', 'mobile'])
   const email = getField(post, ['email'])
-  const website = getField(post, ['website', 'url'])
+  const heroImage = images[0]
   return (
     <>
-      <section className="mx-auto grid max-w-[var(--editable-container)] gap-10 px-6 py-14 sm:py-20 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8">
-        <aside className="lg:sticky lg:top-24 lg:self-start">
-          <BackLink task="classified" />
-          <div className="mt-7 rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-7 shadow-[0_22px_60px_rgba(15,23,42,0.08)]">
-            <Kicker task="classified">Classified</Kicker>
-            <h1 className="editable-display mt-4 text-2xl font-semibold leading-tight tracking-[-0.02em]">{post.title}</h1>
-            <DetailMeta post={post} category={getField(post, ['category'])} />
-            <p className="editable-display mt-6 text-4xl font-semibold tracking-[-0.03em] text-[var(--tk-accent)]">{price || 'Open offer'}</p>
-            <div className="mt-6 space-y-2.5">
-              {condition ? <BadgeLine label="Condition" value={condition} /> : null}
-              {location ? <BadgeLine label="Location" value={location} /> : null}
-            </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              {phone ? <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-5 py-2.5 text-sm font-semibold text-[var(--tk-on-accent)] transition hover:opacity-90"><Phone className="h-4 w-4" /> Call now</a> : null}
-              {email ? <a href={`mailto:${email}`} className="inline-flex items-center gap-2 rounded-full border border-[var(--tk-line)] px-5 py-2.5 text-sm font-semibold transition hover:border-[var(--tk-accent)]"><Mail className="h-4 w-4" /> Email</a> : null}
+      <section className="mx-auto max-w-[var(--editable-container)] px-6 py-12 sm:py-16 lg:px-8">
+        <BackLink task="classified" />
+        <div className="mt-8 overflow-hidden rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
+          <div className="grid lg:grid-cols-[1.15fr_.85fr]">
+            <div className="min-h-[420px] bg-[var(--tk-raised)] lg:min-h-[590px]">{heroImage ? <img src={heroImage} alt="" className="h-full min-h-[420px] w-full object-cover lg:min-h-[590px]" /> : <div className="flex h-full min-h-[420px] items-center justify-center"><FileText className="h-16 w-16 text-[var(--tk-muted)]" /></div>}</div>
+            <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-14">
+              <Kicker task="classified">Classified offer</Kicker>
+              <h1 className="editable-display mt-5 text-4xl font-semibold leading-[1.05] tracking-[-0.045em] sm:text-5xl">{post.title}</h1>
+              <DetailMeta post={post} category={getField(post, ['category'])} />
+              <p className="editable-display mt-8 text-5xl font-semibold tracking-[-0.05em] text-[var(--tk-accent)]">{price || 'Open offer'}</p>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2">{condition ? <BadgeLine label="Condition" value={condition} /> : null}{location ? <BadgeLine label="Location" value={location} /> : null}</div>
+              <div className="mt-8 flex flex-wrap gap-3">{phone ? <a href={`tel:${phone}`} className="inline-flex items-center gap-2 rounded-full bg-[var(--tk-accent)] px-6 py-3 text-sm font-semibold text-[var(--tk-on-accent)]"><Phone className="h-4 w-4" /> Call now</a> : null}{email ? <a href={`mailto:${email}`} className="inline-flex items-center gap-2 rounded-full border border-[var(--tk-line)] px-6 py-3 text-sm font-semibold"><Mail className="h-4 w-4" /> Email seller</a> : null}</div>
             </div>
           </div>
-        </aside>
-        <article className="min-w-0">
-          <ImageStrip images={images} label="Offer images" large />
-          <BodyContent post={post} />
-          <ContactAction website={website} phone={phone} email={email} />
-        </article>
+        </div>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]"><article className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-7 sm:p-10"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--tk-accent)]">Offer details</p><BodyContent post={post} /><ImageStrip images={images.slice(1)} label="More images" large /></article><aside className="space-y-5 lg:sticky lg:top-24 lg:self-start"><RelatedPanel task="classified" post={post} related={related} /></aside></div>
       </section>
-      <RelatedStrip task="classified" related={related} />
     </>
   )
 }
@@ -391,25 +383,21 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
   const email = getField(post, ['email'])
   return (
     <>
-      <section className="mx-auto max-w-[var(--editable-container)] px-6 py-14 sm:py-20 lg:px-8">
+      <section className="mx-auto max-w-[var(--editable-container)] px-6 py-12 sm:py-16 lg:px-8">
         <BackLink task="profile" />
-        <div className="mt-8 grid gap-10 lg:grid-cols-[360px_minmax(0,1fr)]">
-          <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-8 text-center shadow-[0_22px_60px_rgba(15,23,42,0.08)]">
-              <div className="mx-auto flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border border-[var(--tk-line)] bg-[var(--tk-raised)]">
-                {images[0] ? <img src={images[0]} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-14 w-14 text-[var(--tk-muted)]" />}
-              </div>
-              <h1 className="editable-display mt-6 text-2xl font-semibold tracking-[-0.02em]">{post.title}</h1>
-              {role ? <p className="mt-2 text-xs font-medium uppercase tracking-[0.16em] text-[var(--tk-accent)]">{role}</p> : null}
-              <DetailMeta post={post} center />
-              <ContactAction website={website} email={email} bare />
+        <div className="mt-8 overflow-hidden rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)]">
+          <div className="relative h-56 bg-[radial-gradient(circle_at_78%_20%,rgba(49,87,255,.32),transparent_25%),radial-gradient(circle_at_18%_90%,rgba(91,225,171,.28),transparent_24%),linear-gradient(135deg,#e6ece9,#edf0ff)] sm:h-72"><div className="absolute inset-0 opacity-40 [background-image:linear-gradient(var(--tk-line)_1px,transparent_1px),linear-gradient(90deg,var(--tk-line)_1px,transparent_1px)] [background-size:60px_60px]" /></div>
+          <div className="relative px-7 pb-10 sm:px-12 lg:px-16">
+            <div className="flex flex-col gap-7 sm:flex-row sm:items-end">
+              <div className="-mt-24 flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[2rem] border-[6px] border-white bg-[var(--tk-raised)] shadow-xl sm:h-52 sm:w-52">{images[0] ? <img src={images[0]} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-16 w-16 text-[var(--tk-muted)]" />}</div>
+              <div className="min-w-0 flex-1 pb-2"><Kicker task="profile">Professional profile</Kicker><h1 className="editable-display mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">{post.title}</h1>{role ? <p className="mt-3 text-sm font-semibold uppercase tracking-[.14em] text-[var(--tk-accent)]">{role}</p> : null}<DetailMeta post={post} /></div>
+              <div className="pb-2"><ContactAction website={website} email={email} bare /></div>
             </div>
-          </aside>
-          <article className="min-w-0">
-            <Kicker task="profile">Profile</Kicker>
-            <BodyContent post={post} />
-            <ImageStrip images={images.slice(1)} label="Gallery" />
-          </article>
+          </div>
+        </div>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <article className="rounded-[2rem] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-7 sm:p-10 lg:p-14"><p className="text-xs font-semibold uppercase tracking-[.2em] text-[var(--tk-accent)]">Background and experience</p><h2 className="editable-display mt-5 text-4xl font-semibold tracking-[-.04em]">About {post.title}</h2><BodyContent post={post} /><ImageStrip images={images.slice(1)} label="Selected work" /></article>
+          <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start"><div className="rounded-[var(--tk-radius)] border border-[var(--tk-line)] bg-[var(--tk-surface)] p-7"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--tk-accent)]">Connect</p><p className="mt-3 text-sm leading-6 text-[var(--tk-muted)]">Use the available profile links to learn more or start a professional conversation.</p><ContactAction website={website} email={email} bare /></div><RelatedPanel task="profile" post={post} related={related} /></aside>
         </div>
       </section>
       <RelatedStrip task="profile" related={related} />
@@ -567,4 +555,3 @@ function RelatedCard({ task, post, grid = false }: { task: TaskKey; post: SitePo
     </Link>
   )
 }
-
