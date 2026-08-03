@@ -3,7 +3,6 @@ import { Check, Search, Sparkles, UserRound } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
 import type { HomeTimeSection } from '@/lib/task-data'
 import type { TaskKey } from '@/lib/site-config'
-import { SITE_CONFIG } from '@/lib/site-config'
 import { pagesContent } from '@/editable/content/pages.content'
 import { getEditableCategory, getEditableExcerpt, getEditablePostImage, postHref } from '@/editable/cards/PostCards'
 
@@ -46,7 +45,7 @@ function ProfileVisual({ post }: { post?: SitePost }) {
   )
 }
 
-export function EditableHomeHero({ primaryRoute, posts, timeSections }: HomeSectionProps) {
+export function EditableHomeHero({ posts, timeSections }: HomeSectionProps) {
   const pool = poolOf(posts, timeSections)
   return (
     <section className="bg-[#f1f3f2] px-4 pb-20 pt-4 sm:px-8">
@@ -95,7 +94,7 @@ export function EditableStoryRail({ primaryTask, primaryRoute, posts, timeSectio
   )
 }
 
-export function EditableMagazineSplit({ primaryTask, primaryRoute, posts, timeSections }: HomeSectionProps) {
+export function EditableMagazineSplit({ posts, timeSections }: HomeSectionProps) {
   const pool = poolOf(posts, timeSections)
   const lead = pool[0]
   if (!lead) return null
