@@ -391,7 +391,6 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
             <div className="flex flex-col gap-7 sm:flex-row sm:items-end">
               <div className="-mt-24 flex h-44 w-44 shrink-0 items-center justify-center overflow-hidden rounded-[2rem] border-[6px] border-white bg-[var(--tk-raised)] shadow-xl sm:h-52 sm:w-52">{images[0] ? <img src={images[0]} alt="" className="h-full w-full object-cover" /> : <UserRound className="h-16 w-16 text-[var(--tk-muted)]" />}</div>
               <div className="min-w-0 flex-1 pb-2"><Kicker task="profile">Professional profile</Kicker><h1 className="editable-display mt-3 text-4xl font-semibold tracking-[-.045em] sm:text-5xl">{post.title}</h1>{role ? <p className="mt-3 text-sm font-semibold uppercase tracking-[.14em] text-[var(--tk-accent)]">{role}</p> : null}<DetailMeta post={post} /></div>
-              <div className="pb-2"><ContactAction website={website} email={email} bare /></div>
             </div>
           </div>
         </div>
@@ -482,7 +481,7 @@ function BadgeLine({ label, value }: { label: string; value: string }) {
   )
 }
 
-function RelatedPanel({ task, post, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
+function RelatedPanel({ task, related }: { task: TaskKey; post: SitePost; related: SitePost[] }) {
   const taskConfig = getTaskConfig(task)
   return (
     <div className="space-y-6">
